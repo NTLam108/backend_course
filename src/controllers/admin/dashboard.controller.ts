@@ -26,9 +26,11 @@ const getAdminCarPage = async (req: Request, res: Response) => {
     if (currentPage <= 0) currentPage = 1;
     console.log("Page nhận được từ URL:", page);
     console.log("Current Page sau khi xử lý:", currentPage);
-    const cars = await getAllCars(currentPage);
+    const { cars, totalPages } = await getAllCars(currentPage);
     return res.render("admin/car/show.ejs", {
-        cars: cars
+        cars: cars,
+        totalPages: totalPages,
+        currentPage: currentPage
     })
 }
 

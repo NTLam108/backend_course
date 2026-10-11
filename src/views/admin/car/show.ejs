@@ -47,60 +47,77 @@
                                             <th>Action</th>
                                         </thead>
                                         <tbody>
-                                            <% cars.forEach( function (car) { %>
-                                                <tr>
-                                                    <td>
-                                                        <%= car.id%>
-                                                    </td>
-                                                    <td>
-                                                        <%= car.name%>
-                                                    </td>
-                                                    <td>
-                                                        <%= car.priceperday%>
-                                                    </td>
-                                                    <td>
-                                                        <%= car.brand%>
-                                                    </td>
-                                                    <td>
-                                                        <%= car.status%>
-                                                    </td>
-                                                    <td>
-                                                        <div style="display: flex; gap: 10px;">
-                                                            <form action="/handle-view-car/<%= car.id%>" method="get">
-                                                                <button type="submit"
-                                                                    class="btn btn-warning">View</button>
-                                                            </form>
-                                                            <form action="/admin/handle-delete-car/<%= car.id%>"
-                                                                method="post">
-                                                                <button type="submit"
-                                                                    class="btn btn-danger">Delete</button>
-                                                            </form>
-                                                        </div>
-                                                    </td>
-                                                </tr>
-                                                <% }) %>
+                                            <% const carList=Array.isArray(cars) ? cars : (cars &&
+                                                Array.isArray(cars.cars) ? cars.cars : []); %>
+                                                <% if (carList && carList.length> 0) { %>
+                                                    <% carList.forEach( function (car) { %>
+                                                        <tr>
+                                                            <td>
+                                                                <%= car.id%>
+                                                            </td>
+                                                            <td>
+                                                                <%= car.name%>
+                                                            </td>
+                                                            <td>
+                                                                <%= car.priceperday%>
+                                                            </td>
+                                                            <td>
+                                                                <%= car.brand%>
+                                                            </td>
+                                                            <td>
+                                                                <%= car.status%>
+                                                            </td>
+                                                            <td>
+                                                                <div style="display: flex; gap: 10px;">
+                                                                    <form action="/handle-view-car/<%= car.id%>"
+                                                                        method="get">
+                                                                        <button type="submit"
+                                                                            class="btn btn-warning">View</button>
+                                                                    </form>
+                                                                    <form action="/admin/handle-delete-car/<%= car.id%>"
+                                                                        method="post">
+                                                                        <button type="submit"
+                                                                            class="btn btn-danger">Delete</button>
+                                                                    </form>
+                                                                </div>
+                                                            </td>
+                                                        </tr>
+                                                        <% }) %>
+                                                            <% } else { %>
+                                                                <tr>
+                                                                    <td colspan="6" class="text-center">No cars found.
+                                                                    </td>
+                                                                </tr>
+                                                                <% } %>
                                         </tbody>
                                     </table>
-                                    <nav aria-label="Page navigation example">
-                                        <ul class="pagination d-flex justify-content-center mt-3">
-                                            <li class="page-item">
-                                                <a class="page-link" href="#" aria-label="Previous">
-                                                    <span aria-hidden="true">&laquo;</span>
-                                                </a>
-                                            </li>
-                                            <li class="page-item"><a class="page-link" href="/admin/car?page=1">1</a>
-                                            </li>
-                                            <li class="page-item"><a class="page-link" href="/admin/car?page=2">2</a>
-                                            </li>
-                                            <li class="page-item"><a class="page-link" href="/admin/car?page=3">3</a>
-                                            </li>
-                                            <li class="page-item">
-                                                <a class="page-link" href="#" aria-label="Next">
-                                                    <span aria-hidden="true">&raquo;</span>
-                                                </a>
-                                            </li>
-                                        </ul>
-                                    </nav>
+                                    <% const total=typeof totalPages !=='undefined' ? totalPages : 1; %>
+                                        <% const curr=typeof currentPage !=='undefined' ? currentPage : 1; %>
+                                            <nav aria-label="Page navigation example">
+                                                <ul class="pagination d-flex justify-content-center mt-3">
+                                                    <li class="page-item <%= curr <= 1 ? 'disabled' : '' %>">
+                                                        <a class="page-link" href="/admin/car?page=<%= curr - 1 %>"
+                                                            aria-label="Previous">
+                                                            <span aria-hidden="true">&laquo;</span>
+                                                        </a>
+                                                    </li>
+                                                    <% for(let i=1; i <=total; i++) { %>
+                                                        <li class="page-item <%= curr === i ? 'active' : '' %>">
+                                                            <a class="page-link" href="/admin/car?page=<%= i %>">
+                                                                <%= i %>
+                                                            </a>
+                                                        </li>
+                                                        <% } %>
+                                                            <li
+                                                                class="page-item <%= curr >= total ? 'disabled' : '' %>">
+                                                                <a class="page-link"
+                                                                    href="/admin/car?page=<%= curr + 1 %>"
+                                                                    aria-label="Next">
+                                                                    <span aria-hidden="true">&raquo;</span>
+                                                                </a>
+                                                            </li>
+                                                </ul>
+                                            </nav>
                                 </div>
                             </div>
                         </div>
