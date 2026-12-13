@@ -84,6 +84,13 @@ app.post('/api/chat', async (req, res) => {
 //config routes
 webRoutes(app);
 
+// ⚠️ SQL Injection Lab — chỉ bật ở local (KHÔNG chạy khi NODE_ENV=production)
+if (process.env.NODE_ENV !== "production") {
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const registerSqliLab = require("./lab/sqli.lab").default;
+    registerSqliLab(app);
+}
+
 //run server tren port da dc khoi tao truoc do
 
 //seedingdata
