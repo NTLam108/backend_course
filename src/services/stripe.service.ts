@@ -83,8 +83,8 @@ const generateStripeSession = async (id: number, host: string) => {
             rentalId: carsrental.id.toString(),
         },
 
-        success_url: `http://${host}/thanks?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `http://${host}/sorry`,
+        success_url: `${process.env.NODE_ENV === "production" ? "https" : "http"}://${host}/thanks?session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${process.env.NODE_ENV === "production" ? "https" : "http"}://${host}/sorry`,
     })
 
     return session;
