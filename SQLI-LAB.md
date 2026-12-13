@@ -160,19 +160,29 @@ lộ ra chỗ câu lệnh bị vỡ ⇒ xác nhận có lỗ hổng và gợi ý
 
 ### 4.5. Boolean-based blind — khi không thấy dữ liệu trực tiếp
 
-So sánh phản hồi của hai payload ở ô Search:
+So sánh phản hồi của hai payload ở ô Search. Lưu ý ô Search chạy trong ngữ cảnh
+`LIKE '%...%'`, nên phải dùng `%'` để thoát khỏi chuỗi LIKE và `-- ` cắt phần
+đuôi `%'` còn lại:
 
 ```
-alice' AND '1'='1     -> có kết quả (điều kiện đúng)
-alice' AND '1'='2     -> không có kết quả (điều kiện sai)
+a%' AND '1'='1' --     -> CÓ kết quả (điều kiện đúng)
+a%' AND '1'='2' --     -> KHÔNG có kết quả (điều kiện sai)
 ```
 
-Từ "có / không có kết quả", kẻ tấn công suy ra từng bit thông tin, ví dụ dò độ
-dài mật khẩu:
+> ⚠️ Nếu quên `-- ` (viết `a' AND '1'='1`), câu thành
+> `... LIKE '%a' AND '1'='1%'` ⇒ vế sau so sánh `'1'='1%'` luôn **sai** ⇒ cả hai
+> payload đều 0 dòng, không phân biệt được. Payload **phải khớp ngữ cảnh** nó
+> được chèn vào — đây là lỗi rất hay gặp khi mới học (đã kiểm chứng khi chạy lab).
+
+Từ "có / không có kết quả", kẻ tấn công suy ra từng bit thông tin. Ví dụ dò độ
+dài mật khẩu user `admin` (đáp án đúng là 16 — `S3cr3t_admin_pw!`):
 
 ```
-alice' AND LENGTH(password) = 8 -- 
+admin%' AND (SELECT LENGTH(password) FROM lab_users WHERE username='admin')=16 -- 
 ```
+
+Thử lần lượt các số, số nào trả về CÓ kết quả thì đó là độ dài. Sau đó dò từng
+ký tự bằng `SUBSTRING(password,1,1)='a'`, `='b'`, …
 
 ### 4.6. Time-based blind — khi phản hồi luôn giống nhau
 
